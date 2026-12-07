@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>형광펜 요약노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 학습지 색인 — 문서 탭 + 페이지별 묶음, 용어엔 형광펜 자국 */
+:root{
+  --bg:#f7f7f3; --paper:#ffffff; --ink:#1d2321; --muted:#5d6762; --line:#e2e3dc;
+  --marker:#fff066; --marker-ink:#1d2321; --accent:#2f6b57; --chip:#eef1ec;
+  --pen:#1f5ad8;
+  --f-head:"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141816; --paper:#1c211f; --ink:#e8ebe7; --muted:#9aa59f; --line:#2c3330;
+  --marker:#6b6420; --marker-ink:#fff8c2; --accent:#7cc4a8; --chip:#232a27;
+  --pen:#8ab4ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141816; --paper:#1c211f; --ink:#e8ebe7; --muted:#9aa59f; --line:#2c3330;
+  --marker:#6b6420; --marker-ink:#fff8c2; --accent:#7cc4a8; --chip:#232a27;
+  --pen:#8ab4ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:860px;margin:0 auto}
+header.top{padding-block:40px 20px}
+h1{font-family:var(--f-head);font-size:1.9rem;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+h1 .mk{background:linear-gradient(transparent 55%,var(--marker) 55%);color:inherit;padding:0 2px}
+.sub{color:var(--muted);margin:0;max-width:62ch}
+.sub a{color:var(--ink);font-weight:500;text-underline-offset:3px;white-space:nowrap}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:500 0.88rem var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .n{font-family:var(--f-mono);font-size:0.75rem;opacity:.7;margin-left:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 220px;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.toggle{font:500 0.88rem var(--f-body);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,.def:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.doc{margin-top:36px}
+.doc>h2{font-family:var(--f-head);font-size:1.3rem;margin:0 0 4px}
+.doc>.meta{color:var(--muted);font-size:0.85rem;margin:0 0 16px}
+.page{display:grid;grid-template-columns:64px 1fr;gap:4px 16px;padding-block:16px;border-top:1px solid var(--line)}
+.pno{font-family:var(--f-mono);font-size:0.8rem;color:var(--muted);padding-top:3px}
+.pno b{display:block;font-size:1.05rem;color:var(--ink)}
+.page-body{min-width:0;display:flex;flex-direction:column;gap:10px}
+.topic{font-family:var(--f-head);font-weight:700;font-size:1rem;margin:0}
+dl{margin:0;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 14px}
+dt{font-weight:700}
+dt span{background:linear-gradient(transparent 50%,var(--marker) 50%);color:var(--marker-ink);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+dd{margin:0;min-width:0}
+.note{margin:0}
+.note::before{content:"▸ ";color:var(--accent)}
+.hide .def{color:transparent;background:var(--chip);border-radius:4px;cursor:pointer;user-select:none}
+.hide .def.show{color:inherit;background:none;cursor:auto;user-select:auto}
+u.pen{text-decoration:underline;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:3px;-webkit-text-decoration-skip:none;text-decoration-skip-ink:none}
+.hide .def:not(.show) u.pen{text-decoration-color:transparent}
+.legend{display:inline-flex;gap:14px;flex-wrap:wrap;font-size:0.85rem;color:var(--muted);margin-top:8px}
+.legend .k{color:var(--ink)}
+.legend .hl{background:linear-gradient(transparent 50%,var(--marker) 50%);color:var(--marker-ink);padding:0 2px}
+.empty{color:var(--muted);padding:32px 0;text-align:center}
+footer{margin-top:48px;color:var(--muted);font-size:0.82rem}
+@media (max-width:560px){
+  h1{font-size:1.5rem}
+  .page{grid-template-columns:1fr}
+  .pno b{display:inline;margin-right:6px}
+  .row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1><span class="mk">형광펜</span> 친 부분만 모은 노트</h1>
+    <p class="sub">애플리케이션 테스트 수행 · 애플리케이션 배포 · UI 테스트 학습모듈에서 형광펜으로 표시한 내용을 페이지 순서대로 정리했어요. 쪽 번호는 PDF 뷰어 기준이에요. <a href="./">퀴즈 풀기</a></p>
+    <p class="legend"><span><span class="k hl">용어</span> 형광펜 친 용어</span><span><u class="pen k">밑줄</u> 파란 펜으로 한 번 더 밑줄 친 부분</span></p>
+  </header>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="문서 선택"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="용어나 내용 검색 (예: 커버리지, 결함)" aria-label="검색">
+      <button class="toggle" id="hideBtn" aria-pressed="false" type="button">뜻 가리기</button>
+    </div>
+  </div>
+  <main id="out"></main>
+  <footer>뜻 가리기를 켜면 설명이 가려지고, 가려진 칸을 누르면 하나씩 보여요. [대괄호] 안의 말은 형광펜 밖의 원문을 보고 문장을 이어 붙인 부분이고, 원문 오타(Evaluaion, Prefernece, Export 등)는 바로잡았어요. 형광펜 기능이 아닌 노란 펜으로 칠한 부분도 형광펜과 똑같이 넣었어요.</footer>
+</div>
+
+<script>
+const DOCS=[
+{id:"test",title:"애플리케이션 테스트 수행",code:"LM2001020227",pages:[
+ {p:16,notes:["테스트는 단위 테스트 → 통합 테스트 → 시스템 테스트 → 인수 테스트의 순으로 진행된다."]},
+ {p:19,topic:"인수 테스트 종류",items:[["알파 테스트","개발하는 조직 내 잠재 고객에 의해 테스트 수행"],["베타 테스트","실제 환경에서 고객에 의해 테스트 수행"]]},
+ {p:19,topic:"테스트 종류와 내용",items:[["구조 기반","소프트웨어 내부의 논리 흐름에 따른 테스트"],["명세 기반","사용자의 요구사항 분석서에 주어진 명세를 빠뜨리지 않고 테스트"],["경험 기반","유사 소프트웨어나 기술에서의 테스터의 경험, 직관, 기술 능력을 바탕으로 하는 테스트"]]},
+ {p:34,items:[["결함","프로그램과 명세서 간의 차이, 업무 내용 불일치 / 기대 결과와 실제 관찰 결과 간의 차이"]]},
+ {p:36,topic:"결함 관리 상태 흐름",items:[["결함 등록(Open)","결함이 처음 발견되어 등록"],["결함 검토","등록된 결함을 검토하는 상태"],["결함 할당","개발자와 문제 해결 담당자에게 할당된 상태"],["결함 수정","결함의 수정이 완료된 상태"],["결함 조치 보류","현재 수정이 불가능해서 연기된 상태"],["결함 종료","결함이 해결되[고 종료 승인을 한 상태]"],["결함 해제","결함이 아니라고 판명된 [경우]"]]},
+ {p:38,topic:"결함 심각도",items:[["High","시스템이 중단(또는 다운)되어 더 이상 프로세스를 진행할 수 없게 만드는 결함"],["Medium","시스템의 흐름에 영향을 미치는 결함"],["Low","시스템의 흐름에는 영향을 미치지 않는 결함이나 상황에 맞지 않는 용도와 화면 구성(Configuration) 결함"]]},
+ {p:41,topic:"결함 상태 정의",items:[["Open","결함이 보고되었지만 아직 분석되지 않은 상태"],["Assigned","개발자에게 할당한 상태"],["Fixed","결함을 수정한 상태"],["Closed","회귀 테스트 시 결함이 발견되지 않은 상태"],["Deferred","결함 수정을 연기"],["Clarified","결함이 아니라고 판단된 상태"]]},
+ {p:52,topic:"Mock 테스트 객체 유형",items:[["Dummy","객체의 전달에만 사용되고 실제로는 사용하지 않는 것"],["Fake","빠른 구현을 위해 실제 환경과는 다르게 구현"],["Stubs","테스트를 위해 미리 준비한 응답만을 제공하는 것"],["Mocks","정의된 응답을 받고 다른 응답을 받을 경우 예외를 발생하도록 구현"]]},
+ {p:55,topic:"결함 관련 용어",items:[["에러(Error)","개발 또는 유지 보수 수행 중에 발생한 부정확한 결과"],["오류(Fault)","프로그램 코드상에 존재하는 것. 비정상적인 프로그램과 정상적인 프로그램 버전 간의 차이로 인하여 발생"],["실패(Failure)","정상적인 프로그램과 비정상적인 프로그램의 실행 결과의 차이를 의미"],["결함(Defect)","버그, 에러, 오류, 실패, 프로그램 실행에 대한 문제점, 프로그램 개선 사항 등의 전체를 포괄하는 용어"]]},
+ {p:65,topic:"단위 업무별 심각도 [계산]",items:[["업무별 가중치","(업무/서비스 등급 × 0.3) + (시스템 의존도 등급 × 0.2) + (사용자 범위 등급 × 0.3) + (월 이용자 수 등급 × 0.2)로 계산"]],notes:["가중치의 심각도를 측정하기 위해 표시 단위와 측정 구간을 정의"]},
+ {p:71,items:[["인스펙션과 워크스루의 차이점","인스펙션은 워크스루와 달리 체크리스트를 기반으로 검토하며 발견된 모든 결함을 제거해야 한다는 특징"]]},
+ {p:73,topic:"단계별 형상 관리 기능",items:[["형상 식별","구분하고 관리 목록 번호 부여"],["버전 관리","SCI의 버전 부여/갱신"],["변경 통제","SCI에 대한 접근 및 동기화 제어"],["형상 감사","SCI 무결성을 평가하여 공식적으로 승인"],["상태 보고","개발자와 유지 보수자에게 변경 사항을 공지"]]}
+]},
+{id:"deploy",title:"애플리케이션 배포",code:"LM2001020214",pages:[
+ {p:16,notes:["빌드는 소스코드를 실행할 수 있는 상태로 변환하는 과정"],items:[["컴파일 언어 (C, C++ 등)","기계어로 바로 변환되어 실행되기 때문에 가장 속도가 빠르고 보안에 유리"]]},
+ {p:17,items:[["바이트 코드 언어 (Java, C# 등)","컴파일 결과물이 실행 파일이 아닌 ‘class’라는 바이트 코드 파일로 생성되고, 가상 실행 환경인 [JRE, CLI]에서 한 줄씩 실행하는 방식으로 빌드된다. 컴파일 언어에 비해 빌드 과정이 빠르다"],["인터프리터 언어 (Javascript, Python, Ruby 등)","컴파일 언어와 다르게 한 줄씩 번역되어 실행된다. 메모리가 훨씬 적게 소모되고 빠른 시간에 컴파일을 진행"]]},
+ {p:24,topic:"애플리케이션 배포 단위",items:[["jar (Java Archive)","Java 라이브러리, 리소스, property 파일들을 포함한다"],["war (Web Archive)","웹 컨테이너에 배포되는 배포 형식으로 Servlet, jar 파일과 WEB-INF 폴더에 있는 web.xml 파일로 구성"],["ear (Enterprise Archive)","jar와 war를 묶어서 하나의 완성된 웹 애플리케이션 서비스를 제공"]]},
+ {p:25,items:[["형상관리 (Configuration Management)","소프트웨어의 전체 생명 주기, 즉 계획부터 개발, 운영, 유지･보수, 폐기까지 발생하는 모든 활동을 지속적으로 관리하는 것"],["마이그레이션 (Migration)","개발 완료된 시스템이 운영 단계로 전환될 때 관련 소스 파일을 저장 공간으로 이관시키는 작업"],["리포지터리 (Repository)","관리 대상을 형상관리시스템으로 일괄 전송하여 압축, 암호화한 후에 저장, 관리하는 저장 공간"],["반출 (Check Out)","형상 항목을 변경하기 위해 형상 리포지터리로부터 전송받는 것"],["반입 (Check In)","반출된 형상 항목을 변경 후 다시 형상 리포지터리로 전송하는 것"]]},
+ {p:34,topic:"코드 작성 Rule 심각도 구분",items:[["필수","에러 발생 가능성이 매우 높거나 메모리 누수가 발생되는 코드 → 반드시 수정"],["권고상","에러 발생 가능성이 높거나 일반적으로 수정되어야 하는 심각한 위반 사항"],["권고중","에러 발생이 있거나 수정을 권고하는 중요 위반 사항"],["권고하","소스코드의 가독성, 유지·보수성 향상을 위해 수정을 권고하는 위반"],["정보","정보성으로 제공되는 위반 사항으로 개발자가 참고하여 적용"]]},
+ {p:41,items:[["assertEquals(a, b)","객체 a와 b가 일치함을 확인"],["assertSame(a, b)","객체 a와 b가 같은 객체임을 확인"]]},
+ {p:52,items:[["소스코드 품질 측정 도구 (코드 인스펙션)","정해진 소스코드 작성 규칙에 따라 소스코드를 점검하고 규칙 위반 여부를 체크하는 도구"],["테스트 커버리지 측정 도구","소스코드 내 테스트가 가능한 경로 중 테스트 도구를 통해서 테스트된 커버리지를 측정하는 도구"]]},
+ {p:53,items:[["빌드 스케줄 관리 도구","작성된 빌드 스크립트를 정해진 조건, 시간에 기동하고 진행 상태, 수행 결과를 관리하는 도구"],["라인 커버리지 (구문 커버리지)","개발 소스의 각 라인이 수행되었는지를 확인"],["분기 커버리지","각 분기문이 수행되었는지를 확인"],["조건 커버리지","분기문 내에 존재하는 조건식이 모두 테스트 되었는지를 확인"]]}
+]},
+{id:"ui",title:"UI 테스트",code:"LM2001020709",pages:[
+ {p:15,topic:"테스트 기법",items:[["휴리스틱 평가 (Heuristic Evaluation)","사용성에 대한 문제를 찾아내기 위한 사용성 공학 방법으로, __전문가__에 의해 이론과 경험을 근거로 하여 일련의 규칙들을 만들어 놓고 평가 대상이 그러한 규칙들을 얼마나 잘 지키고 있는가를 확인하는 평가 방법"]]},
+ {p:16,items:[["페이퍼 프로토타입 (Paper Prototype) 평가","__프로토타입의 가장 빠른 방법__. 제품의 __전반적인 컨셉과 흐름__을 잘 보여주며, 보는 사람들이 최종 제품에 대한 기대를 갖지 않고 더 자유롭게 의견을 개진하면서 발전시킬 수 있는 방법"],["선호도 (Preference) 평가","“A가 B보다 더 좋다”, “C가 D보다 더 편리하다”와 같이 제품이나 서비스에 대한 사용자의 선호도에 영향을 미치는 속성들을 파악하고, 중요도에 따른 선호도를 예측하기 위하여 사용된다"]]},
+ {p:17,items:[["성능 (Performance) 평가","사용자가 실제로 제품이나 서비스와 연관된 것을 사용해 보고 태스크(TASK)별 학습성, 효율성, 기억용이성, 오류, 만족도 등에 대해 평가하여, 그 결과를 바탕으로 성능을 개선"]]},
+ {p:24,items:[["프로토타입 (Prototype)","원래의 형태 또는 전형적인 예, 기초 또는 표준을 말하는 것. 미완성 버전 또는 중요한 기능들이 포함되어 있는 시스템의 초기모델"],["와이어프레임 (Wireframe)","최종 화면에 표시될 컨텐츠를 간단히 요약하여 보여주는 것"]]},
+ {p:27,topic:"사용성 테스트 참여자 선정 기준 및 고려 사항",notes:["잠재적으로 대상 제품을 사용할 가능성이 높은 사람","[참여자 선정에 문제가 있으면] 테스트 결과의 신뢰성에 문제가 발생 → 신중을 기해서 참여자를 선정해야 한다.","프로젝트의 규모[, 또는] 확보된 사용성 테스트 예산을 고려하여 사용성 테스트 참여자의 인원을 확정","대상 제품(시스템, 패키지 소프트웨어, 웹사이트 등)을 사용할 가능성이 있는 사람들을 대상으로 한다."]},
+ {p:28,notes:["대상 제품을 개발한 개발자, 웹사이트 제작자, 주요 고객과 관련된 사람들은 테스트 참여자에서 배제"]},
+ {p:30,topic:"사용성 테스트 수행 인원",notes:["사용성 테스트 진행자, 기록 담당자, 시간기록 담당자, 비디오 녹화 담당자, 사용성 테스트 관찰자"],items:[["사용성 테스트 진행자","실제 테스트를 진행하는 사람"],["기록 담당자","사용성 테스트를 수행하는 과정에서 발생할 수 있는 중요한 행위와 이벤트를 코드화 시켜서 기록"]]},
+ {p:31,items:[["시간기록 담당자","각각의 사용성 테스트 활동의 시작, 끝, 지속 시간을 기록"],["비디오 녹화 담당자","사용성 테스트를 수행하는 과정에서 발생하는 모든 행위를 녹화"],["사용성 테스트 관찰자","사용성 테스트 대상 제품 개발에 직간접적으로 관련이 있는 사람들"]]},
+ {p:41,topic:"<표 1-2> 사용자 경험 허니콤 모형",items:[["유용한","[목적에] 적합한 정보를 [제공하는가?] / 적합한 기능을 [제공하는가?]"],["사용하기 쉬운","사용자의 실수를 줄이고 실수 했을 때 쉽게 극복하게 해주는가?"],["매력적인","차별화된 경험[을 주는가?]"],["발견 가능한","쉽게 찾을 수 있도록 가이드 또는 솔루션이 제공되는가?"],["신뢰할 수 있는","움직임과 연동이 안정적인가?"],["가치 있는","브랜드, 아이덴티티의 가치가 포함되어 있는가?"]]},
+ {p:49,items:[["파일럿 테스트","주로 컴퓨터 프로그램 등의 최신 기술을 개발하여, 실제 상황에서 실현하기 전에 소규모로 시험 작동 해보는 것"],["심층 인터뷰 (In Depth Interview)","1명의 응답자와 일대일 면접을 통해 소비자의 심리를 파악하는 조사법"]]},
+ {p:50,items:[["포커스 그룹 인터뷰","표적시장으로 예상되는 소비자를 일정한 자격 기준에 따라 6~12명 정도 선발[하여 한 장소에 모은 뒤, 조사] 목적과 관련된 토론을 함으로써 [자료를 수집하는 방법]"]]},
+ {p:51,items:[["맥락적 인터뷰","서비스 과정 가운데 특정 상황이나 맥락에서 이루어지며, 인터뷰를 진행하면서 리서치는 민족지학적 기법으로 특정 행동을 관찰하고 조사할 수 있는 방법"]]},
+ {p:57,items:[["태스크 성공 매트릭스","가장 일반적이고 보편적인 방법"],["에러 매트릭스","태스크를 수행하는 동안 사용자가 범한 실수를 수집하여 분석하는 기법"],["효율성 매트릭스","태스크를 완료하기 위해서 걸리는 시간 뿐 아니라, 인지적 노력과 물리적 노력의 양을 중요하게 여길 때 효과적"]]},
+ {p:58,items:[["옵저베이션 (Observation)","어떤 대상이나 어떤 과정이 어떻게 구성이 되어 있으며, __어떻게 해서 생기는가의 사실__을 __있는 그대로 확인하는 것__. 넓은 의미에서는 실험을 포함시킬 수 있지만, 일반적으로 실험처럼 대상이나 과정에 인위적인 간섭을 가하지 않는 것을 의미"],["테스트 신뢰성","테스트의 결과 또는 테스트를 통해 측정된 측정치, 측정기준을 신뢰할 수 있을 정도로 __정확성__과 __안정성__, 그리고 __일관성__을 가지고 있는가를 의미"]]},
+ {p:59,items:[["NEM 기법 (Novice Expert ratio Method)","대상 제품을 처음으로 사용해 보는 초심자(Novice)와 대상 제품의 설계 및 개발에 참여한 숙련자(Expert)를 사용성 테스트에 참여시켜서 대상 제품의 태스크 수행시간을 비교하여 문제점을 객관적으로 제시하는 사용성 테스트 기법"]]},
+ {p:72,items:[["컨셉모델","여러 가지 추상적인 컨셉들 사이의 관계를 보여주는 다이어그램"],["멘탈모델 (Mental Model)","사람들의 행동 동기, 사고 과정뿐만 아니라, 그들이 행동하는 __감성적, 철학적 배경__에 대해서도 깊이 이해할 수 있도록 [사용자 자료를 모아 행동 패턴을 찾고 정의하는 기법]"],["카드소팅","정보구조를 알 수 있는 가장 단순하면서도 효과적인 방법[ 중의 하나]"]]},
+ {p:78,topic:"소프트웨어 품질 특성",items:[["신뢰성 (Reliability)","명시된 조건에서 사용될 때, 성능 수준을 유지할 수 있는 소프트웨어 제품의 능력"],["효율성 (Efficiency)","명시된 조건에서 사용되는 자원의 양에 따라 요구된 성능을 제공하는 소프트웨어 제품의 능력"],["이식성 (Portability)","한 환경에서 다른 환경으로 전이될 수 있는 소프트웨어 제품의 능력"]]}
+]}];
+
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plain=s=>s.replace(/__/g,"");
+const rich=s=>esc(s).replace(/__(.+?)__/g,'<u class="pen">$1</u>');
+let cur="all", hide=false;
+try{cur=localStorage.getItem("hl-tab")||"all";hide=localStorage.getItem("hl-hide")==="1"}catch(e){}
+function count(d){return d.pages.reduce((n,p)=>n+(p.items||[]).length+(p.notes||[]).length,0)}
+function tabs(){
+  const all=[{id:"all",title:"전체",n:DOCS.reduce((n,d)=>n+count(d),0)}].concat(DOCS.map(d=>({id:d.id,title:d.title,n:count(d)})));
+  if(!all.some(t=>t.id===cur))cur="all";
+  $("#tabs").innerHTML=all.map(t=>`<button type="button" class="tab" data-id="${t.id}" aria-pressed="${t.id===cur}">${esc(t.title)}<span class="n">${t.n}</span></button>`).join("");
+}
+function render(){
+  const q=$("#q").value.trim().toLowerCase();
+  const m=s=>!q||plain(s).toLowerCase().includes(q);
+  let html="";
+  for(const d of DOCS){
+    if(cur!=="all"&&cur!==d.id)continue;
+    let body="";
+    for(const p of d.pages){
+      const items=(p.items||[]).filter(([t,v])=>m(t)||m(v)||(p.topic&&m(p.topic)));
+      const notes=(p.notes||[]).filter(n=>m(n)||(p.topic&&m(p.topic)));
+      if(!items.length&&!notes.length)continue;
+      body+=`<section class="page"><div class="pno"><b>${p.p}</b>쪽</div><div class="page-body">`+
+        (p.topic?`<h3 class="topic">${esc(p.topic)}</h3>`:"")+
+        notes.map(n=>`<p class="note">${rich(n)}</p>`).join("")+
+        (items.length?`<dl>${items.map(([t,v])=>`<div class="row"><dt><span>${esc(t)}</span></dt><dd class="def" tabindex="0">${rich(v)}</dd></div>`).join("")}</dl>`:"")+
+        `</div></section>`;
+    }
+    if(body)html+=`<article class="doc"><h2>${esc(d.title)}</h2><p class="meta">${d.code} · 형광펜 있는 쪽 ${new Set(d.pages.map(p=>p.p)).size}개</p>${body}</article>`;
+  }
+  $("#out").innerHTML=html||`<p class="empty">“${esc(q)}”에 맞는 내용이 없어요.</p>`;
+  $("#out").classList.toggle("hide",hide);
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;cur=b.dataset.id;try{localStorage.setItem("hl-tab",cur)}catch(_){}tabs();render()});
+$("#q").addEventListener("input",render);
+const hb=$("#hideBtn");
+function setHide(v){hide=v;hb.setAttribute("aria-pressed",v);hb.textContent=v?"뜻 보이기":"뜻 가리기";try{localStorage.setItem("hl-hide",v?"1":"0")}catch(_){}render()}
+hb.addEventListener("click",()=>setHide(!hide));
+const reveal=e=>{const d=e.target.closest(".def");if(d&&hide)d.classList.toggle("show")};
+$("#out").addEventListener("click",reveal);
+$("#out").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reveal(e)}});
+tabs();setHide(hide);
+</script>
